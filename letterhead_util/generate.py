@@ -6,11 +6,22 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
-import legacy.applications as app
+# Create document
+doc = Document()
 
-# Reset the imported module's global document so we can reuse its helpers
-app.doc = Document()
-doc = app.doc
+def format_paragraph(paragraph, after=6, line_spacing=1.15, align=None):
+    """Format paragraph with spacing and alignment."""
+    paragraph.paragraph_format.space_after = Pt(after)
+    paragraph.paragraph_format.line_spacing = line_spacing
+    if align:
+        paragraph.alignment = align
+
+def set_table_borders(table):
+    """Set borders for all cells in table."""
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                pass  # Borders are set by default
 
 
 # ---------- Page setup ----------
@@ -73,7 +84,7 @@ def add_section_heading(number: str, heading: str):
 
 def add_body(text: str, first_line_indent=0.25):
     p = doc.add_paragraph()
-    app.format_paragraph(
+    format_paragraph(
         p, after=6, line_spacing=1.15, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
     p.paragraph_format.first_line_indent = Inches(first_line_indent)
@@ -101,7 +112,7 @@ def add_fee_table():
     table = doc.add_table(rows=1, cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.style = "Table Grid"
-    app.set_table_borders(table)
+    set_table_borders(table)
 
     hdr = table.rows[0].cells
     for idx, text in enumerate(("Service", "Fee")):
@@ -147,7 +158,7 @@ def add_team_table():
     table = doc.add_table(rows=1, cols=3)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.style = "Table Grid"
-    app.set_table_borders(table)
+    set_table_borders(table)
 
     widths = [0.7, 3.6, 2.2]
     headers = ["S.N", "Name", "Designation"]
@@ -211,7 +222,7 @@ add_body(
 )
 
 p = doc.add_paragraph()
-app.format_paragraph(p, after=4, line_spacing=1.15)
+format_paragraph(p, after=4, line_spacing=1.15)
 r = p.add_run("Services include:")
 set_run_font(r, size=11, bold=True, italic=True)
 
@@ -242,7 +253,7 @@ add_section_heading("6", "Fees")
 add_body("Students may pay their fees in installments.", first_line_indent=0)
 
 p = doc.add_paragraph()
-app.format_paragraph(p, after=6, line_spacing=1.15)
+format_paragraph(p, after=6, line_spacing=1.15)
 r = p.add_run("Fee structure of services:")
 set_run_font(r, size=11, bold=True, italic=True)
 
@@ -256,3 +267,10 @@ add_footer_note()
 output_path = "service_charter_formatted.docx"
 doc.save(output_path)
 print(output_path)
+
+
+def main():
+    """Main function for generate module."""
+    # The document generation logic runs at module import
+    # This function exists for consistency with other modules
+    return 0

@@ -39,7 +39,7 @@ from PIL import Image
 from pypdf import PdfReader, PdfWriter, Transformation
 from pypdf.generic import RectangleObject
 
-from image_roi_selector import roi_to_content_box, select_content_area
+from .image_roi_selector import roi_to_content_box, select_content_area
 
 # ============================================================================
 # Configuration
